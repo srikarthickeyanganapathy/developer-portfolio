@@ -32,5 +32,5 @@ export default function Surf(){
     else await ref.current.resume()
     setEnabled(!enabled)
   }
-  return <button className="glass btn sound" aria-pressed={enabled} title="Ocean sounds" aria-label="Ocean sounds" onClick={toggle}>{enabled?<Volume2/>:<VolumeX/>}</button>
+  return <button className="glass btn sound" aria-pressed={enabled} title="Ocean sounds" aria-label="Ocean sounds" onClick={toggle}>{enabled?<Volume2/>:<VolumeX/>}<span>Audio {enabled?'on':'off'}</span></button>
 }

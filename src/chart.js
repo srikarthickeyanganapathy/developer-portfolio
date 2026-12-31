@@ -1,4 +1,13 @@
 import {ports,region} from './route'
+import {islandNodes} from './data/islandNodes.js'
+
+// Spread the stations around the relief chart, in the same order as the 3D pins.
+export function chartStations(port){
+  if(port.project===undefined)return []
+  const nodes=islandNodes[port.id]
+  const slots=nodes.length===4?[[24,59],[76,59],[32,27],[68,27]]:[[23,55],[50,24],[77,55]]
+  return nodes.map((node,i)=>({...node,x:slots[i][0],y:slots[i][1]}))
+}
 
 // A Canvas 2D nautical chart uses the same route, steering and dock state.
 export function chartRenderer(root){
@@ -8,7 +17,7 @@ export function chartRenderer(root){
   function setSize(w,h){
     canvas.width=w;canvas.height=h
   }
-  function paint({x,z,yaw,t,blocked,auto,home,orbit}){
+  function paint({x,z,yaw,t,blocked,auto,home,orbit,project}){
     const w=canvas.width,h=canvas.height
     const unit=Math.min(w/75,h/94)
     const sky=ctx.createLinearGradient(0,0,0,h)
@@ -16,6 +25,10 @@ export function chartRenderer(root){
     sky.addColorStop(0,deep?'#075580':z<-222?'#5354b6':'#107bc5')
     sky.addColorStop(1,deep?'#043151':z<-222?'#188bb7':'#29baba')
     ctx.fillStyle=sky;ctx.fillRect(0,0,w,h)
+    if(project?.project!==undefined){
+      for(const pin of pins)pin.hidden=true
+      return
+    }
     ctx.save();ctx.translate(w/2,h*.56);ctx.rotate(orbit)
     ctx.strokeStyle='#ffffff42';ctx.lineWidth=1
     for(let i=-130;i<=130;i+=5){
